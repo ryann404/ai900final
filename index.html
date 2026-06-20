@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronos - Estéticas por Comando de Voz</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  
+  <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
+
+  <style>
+    /* Google Fonts para os diferentes temas */
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Segoe+UI:wght@400;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: all 1s ease;
+    }
+
+    /* ============================================================
+       1. ESTÉTICA FUTURISTA / CYBERPUNK (PADRÃO)
+    ============================================================ */
+    body.estetica-futurista {
+      font-family: 'Courier New', Courier, monospace;
+      background: radial-gradient(circle at center, #120e24 0%, #05030a 100%);
+      color: #e2e8f0;
+    }
+
+    /* Efeito CRT Scanlines apenas no modo futurista */
+    body.estetica-futurista::before {
+      content: " ";
+      display: block;
+      position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      z-index: 99999;
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    body.estetica-futurista .speech-card {
+      background: rgba(13, 11, 26, 0.85);
+      border: 2px solid #1a153a;
+      border-left: 5px solid #ff0055;
+      border-radius: 4px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+    }
+
+    body.estetica-futurista .card-title { color: #ff0055; text-shadow: 0 0 8px rgba(255, 0, 85, 0.5); font-weight: 700; letter-spacing: 2px; }
+    body.estetica-futurista #textoReconhecido { background: rgba(5, 4, 10, 0.6); border: 1px solid #2d2654; color: #e2e8f0; }
+    body.estetica-futurista .btn-start { color: #00f0ff; border: 2px solid #00f0ff; background: transparent; }
+    body.estetica-futurista .btn-start:hover { background: #00f0ff; color: #000; box-shadow: 0 0 15px #00f0ff; }
+
+    /* ============================================================
+       2. ESTÉTICA ANOS 2000 (FRUTIGER AERO / ECO-GLOSS)
+    ============================================================ */
+    body.estetica-frutiger {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #00a4e4 0%, #00d2ff 30%, #a3ebff 70%, #3fff7c 100%);
+      color: #0d3852;
+    }
+
+    body.estetica-frutiger .speech-card {
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 24px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 20px 50px rgba(0, 68, 102, 0.25), inset 0 10px 20px rgba(255,255,255,0.5);
+    }
+
+    body.estetica-frutiger .card-title { color: #005a8d; text-shadow: 1px 1px 2px rgba(255,255,255,0.8); font-weight: 600; letter-spacing: 0px; }
+    body.estetica-frutiger #textoReconhecido { background: rgba(255, 255, 255, 0.7); border: 1px solid #a3ebff; color: #0d3852; border-radius: 12px; }
+    body.estetica-frutiger .btn-start { color: #fff; border: none; background: linear-gradient(to bottom, #00c6ff, #0072ff); border-radius: 50px; box-shadow: 0 4px 10px rgba(0,114,255,0.4); }
+    body.estetica-frutiger .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,114,255,0.6); }
+
+    /* ============================================================
+       3. ESTÉTICA DARK FANTASY (GÓTICO / MEDIEVAL OBSCURO)
+    ============================================================ */
+    body.estetica-fantasy {
+      font-family: 'Cinzel', serif;
+      background: radial-gradient(circle at center, #1c1917 0%, #0c0a09 100%);
+      color: #d6d3d1;
+    }
+
+    body.estetica-fantasy .speech-card {
+      background: rgba(20, 18, 16, 0.95);
+      border: 2px solid #78350f;
+      border-radius: 0px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    body.estetica-fantasy .speech-card::before {
+      content: ""; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 1px solid rgba(120, 53, 15, 0.4); pointer-events: none;
+    }
+
+    body.estetica-fantasy .card-title { color: #991b1b; text-shadow: 0 0 10px rgba(153, 27, 27, 0.6); font-weight: 700; letter-spacing: 3px; }
+    body.estetica-fantasy #textoReconhecido { background: #171513; border: 1px solid #44403c; color: #d6d3d1; border-radius: 0px; font-family: 'Cinzel', serif; }
+    body.estetica-fantasy .btn-start { color: #ca8a04; border: 1px solid #ca8a04; background: #292524; border-radius: 0px; }
+    body.estetica-fantasy .btn-start:hover { background: #ca8a04; color: #000; box-shadow: 0 0 15px rgba(202, 138, 4, 0.4); }
+
+    /* ============================================================
+       ESTRUTURA COMPARTILHADA DO CARD
+    ============================================================ */
+    .speech-card {
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 680px;
+      transition: all 0.8s ease;
+    }
+
+    .card-header-custom { text-align: left; margin-bottom: 2rem; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 1rem; }
+    .card-subtitle { font-size: .8rem; opacity: 0.6; margin-top: .35rem; text-transform: uppercase; }
+    .config-section { background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(128,128,128,0.2); border-radius: 4px; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+    .config-section label { font-size: .7rem; text-transform: uppercase; margin-bottom: .45rem; display: block; opacity: 0.7; }
+    .config-section input { font-size: .85rem; padding: .5rem .75rem; width: 100%; color: #fff; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(128,128,128,0.3); }
+    #textoReconhecido { font-size: .95rem; line-height: 1.6; padding: 1rem 1.15rem; resize: vertical; width: 100%; min-height: 180px; }
+    .btn-speech { font-size: .8rem; font-weight: 700; letter-spacing: 2px; padding: .7rem 1.8rem; text-transform: uppercase; cursor: pointer; transition: all 0.3s; }
+    .btn-stop { background: transparent; color: #991b1b; border: 1px solid #991b1b; }
+    .btn-clear { font-size: .75rem; opacity: 0.6; background: none; border: none; cursor: pointer; color: inherit; text-transform: uppercase; }
+    #alertaErro { display: none; padding: .7rem 1rem; margin-bottom: 1rem; background: rgba(255, 0, 0, 0.1); border: 1px solid red; color: #ff8888; }
+  </style>
+</head>
+<body class="estetica-futurista">
+
+  <div class="speech-card">
+    <div class="card-header-custom">
+      <div class="card-title" id="interfaceTitle">NULL_SPEECH // ENGINE</div>
+      <div class="card-subtitle" id="interfaceSubtitle">Mecanismo de Controle Estético · Idioma: pt-BR</div>
+    </div>
+
+    <div id="alertaErro" role="alert"></div>
+
+    <div class="config-section">
+      <div class="row g-2">
+        <div class="col-12 col-sm-7">
+          <label>Subscription Key</label>
+          <input type="password" id="inputKey" placeholder="••••••••••••••••••••••••••••••••" />
+        </div>
+        <div class="col-12 col-sm-5">
+          <label>Região</label>
+          <input type="text" id="inputRegion" placeholder="ex: eastus" />
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <textarea id="textoReconhecido" readonly placeholder="Ative o fluxo e diga um comando: 'anos 2000', 'futurista' ou 'dark fantasy'..."></textarea>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex gap-2">
+        <button class="btn-speech btn-start" id="btnIniciar" onclick="iniciarReconhecimento()">Executar</button>
+        <button class="btn-speech btn-stop" id="btnParar" onclick="pararReconhecimento()" disabled>Cortar</button>
+      </div>
+      <button class="btn-clear" onclick="limparTexto()">Purgar</button>
+    </div>
+  </div>
+
+  <script>
+    let reconhecedor = null;   
+    let textoFinal = "";     
+    let textoParcial = "";     
+
+    const textarea = document.getElementById("textoReconhecido");
+    const btnIniciar = document.getElementById("btnIniciar");
+    const btnParar = document.getElementById("btnParar");
+    const alertaErro = document.getElementById("alertaErro");
+    const title = document.getElementById("interfaceTitle");
+    const subtitle = document.getElementById("interfaceSubtitle");
+
+    function renderizarTexto() {
+      textarea.value = textoFinal + (textoParcial ? "\n[…] " + textoParcial : "");
+      textarea.scrollTop = textarea.scrollHeight; 
+    }
+
+    function limparTexto() { textoFinal = ""; textoParcial = ""; renderizarTexto(); }
+    function mostrarErro(msg) { alertaErro.textContent = msg; alertaErro.style.display = "block"; }
+    function ocultarErro() { alertaErro.style.display = "none"; }
+
+    /* ============================================================
+       PROCESSADOR DE MUDANÇA DE ESTÉTICA POR VOZ (MODIFICADO)
+    ============================================================ */
+    function processarEsteticaVoz(frase) {
+      const comando = frase.toLowerCase();
+      console.log("Analisando comando de design:", comando);
+
+      // NOVO GATILHO: Procura por "anos 2000" ou "anos dois mil"
+      if (comando.includes("2000") || comando.includes("dois mil")) {
+        document.body.className = "estetica-frutiger";
+        title.innerText = "ANOS 2000 // ECO_SYSTEM";
+        subtitle.innerText = "Ambiente Digital Aquático Ativo";
+      } 
+      else if (comando.includes("fantasy") || comando.includes("dark fantasy") || comando.includes("gótico")) {
+        document.body.className = "estetica-fantasy";
+        title.innerText = "DARK_FANTASY // CHRONICLES";
+        subtitle.innerText = "Grimório de Áudio Ancestral";
+      } 
+      else if (comando.includes("futurista") || comando.includes("cyberpunk") || comando.includes("resetar")) {
+        document.body.className = "estetica-futurista";
+        title.innerText = "NULL_SPEECH // ENGINE";
+        subtitle.innerText = "Mecanismo de Controle Estético";
+      }
+    }
+
+    /* ============================================================
+       MOTOR DO MICROFONE (AZURE)
+    ============================================================ */
+    function iniciarReconhecimento() {
+      ocultarErro();
+      const chave = document.getElementById("inputKey").value.trim();
+      const regiao = document.getElementById("inputRegion").value.trim();
+
+      if (!chave || !regiao) { mostrarErro("⚠️ CHAVE REQUERIDA: Preencha as credenciais do Azure."); return; }
+      limparTexto();
+
+      const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(chave, regiao);
+      speechConfig.speechRecognitionLanguage = "pt-BR";
+      const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
+      reconhecedor = new SpeechSDK.SpeechRecognizer(speechConfig, audioConfig);
+
+      reconhecedor.recognizing = (sender, evento) => { textoParcial = evento.result.text; renderizarTexto(); };
+
+      reconhecedor.recognized = (sender, evento) => {
+        if (evento.result.reason === SpeechSDK.ResultReason.RecognizedSpeech && evento.result.text.trim() !== "") {
+          const trechoDefinitivo = evento.result.text.trim();
+          textoFinal += (textoFinal ? " " : "") + trechoDefinitivo;
+          textoParcial = "";     
+          renderizarTexto();
+
+          processarEsteticaVoz(trechoDefinitivo);
+        }
+      };
+
+      reconhecedor.canceled = () => { mostrarErro("❌ Falha na conexão com o Azure."); pararReconhecimento(); };
+
+      reconhecedor.startContinuousRecognitionAsync(() => {
+        btnIniciar.disabled = true;
+        btnParar.disabled = false;
+      });
+    }
+
+    function pararReconhecimento() {
+      if (!reconhecedor) return;
+      reconhecedor.stopContinuousRecognitionAsync(() => {
+        textoParcial = ""; renderizarTexto();
+        btnIniciar.disabled = false; btnParar.disabled = true;
+        reconhecedor.close(); reconhecedor = null;
+      });
+    }
+  </script>
+</body>
+</html>
